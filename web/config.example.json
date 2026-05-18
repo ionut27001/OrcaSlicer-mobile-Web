@@ -1,0 +1,14 @@
+{
+  "orca_binary": "orca-slicer",
+  "resources_dir": "../resources",
+  "data_dir": "./data",
+  "vendor": "Elegoo",
+  "default_machine": "Elegoo Neptune 4 Pro (0.4 nozzle)",
+  "default_process": "0.20mm Standard @Elegoo Neptune4Pro (0.4 nozzle)",
+  "default_filament": "Generic PLA @Elegoo",
+  "moonraker_url": "http://neptune4pro.local:7125",
+  "moonraker_api_key": "",
+  "host": "0.0.0.0",
+  "port": 8765,
+  "max_upload_mb": 200
+}

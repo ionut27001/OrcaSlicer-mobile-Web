@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+  <title>OrcaSlicer Mobile</title>
+</head>
+<body>
+  <header>
+    <h1>OrcaSlicer <span class="sub">Mobile</span></h1>
+    <button id="tab-toggle" class="ghost" aria-label="Menu">☰</button>
+  </header>
+
+  <nav id="tabs">
+    <button class="tab active" data-tab="slice">Slice</button>
+    <button class="tab" data-tab="preview">Preview</button>
+    <button class="tab" data-tab="send">Trimite</button>
+    <button class="tab" data-tab="jobs">Joburi</button>
+  </nav>
+
+  <main>
+    <!-- SLICE -->
+    <section id="tab-slice" class="panel active">
+      <div class="card">
+        <label class="file-drop" for="file-input">
+          <span id="file-label">Apasă pentru a alege STL / 3MF / OBJ</span>
+          <input id="file-input" type="file" accept=".stl,.3mf,.obj" />
+        </label>
+        <div id="upload-status" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Imprimantă</h2>
+        <label>Machine
+          <select id="sel-machine"></select>
+        </label>
+        <label>Process
+          <select id="sel-process"></select>
+        </label>
+        <label>Filament
+          <select id="sel-filament"></select>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Setări rapide</h2>
+        <label>Layer height (mm)
+          <input id="ov-layer" type="number" step="0.04" min="0.04" max="0.6" placeholder="implicit" />
+        </label>
+        <label>Infill (%)
+          <input id="ov-infill" type="number" step="5" min="0" max="100" placeholder="implicit" />
+        </label>
+        <label>Wall loops
+          <input id="ov-walls" type="number" step="1" min="1" max="10" placeholder="implicit" />
+        </label>
+        <label>Pattern infill
+          <select id="ov-pattern">
+            <option value="">implicit</option>
+            <option>grid</option>
+            <option>gyroid</option>
+            <option>honeycomb</option>
+            <option>cubic</option>
+            <option>crosshatch</option>
+            <option>tri-hexagon</option>
+            <option>concentric</option>
+            <option>line</option>
+          </select>
+        </label>
+        <label class="row">Supports
+          <input id="ov-support" type="checkbox" />
+        </label>
+        <label>Support angle prag (°)
+          <input id="ov-support-angle" type="number" step="1" min="0" max="90" placeholder="implicit" />
+        </label>
+        <label>Brim
+          <select id="ov-brim">
+            <option value="">implicit</option>
+            <option value="no_brim">none</option>
+            <option value="outer_only">outer only</option>
+            <option value="outer_and_inner">outer + inner</option>
+            <option value="auto_brim">auto</option>
+          </select>
+        </label>
+        <label>Brim width (mm)
+          <input id="ov-brim-width" type="number" step="1" min="0" max="20" placeholder="implicit" />
+        </label>
+      </div>
+
+      <button id="btn-slice" class="primary" disabled>Slice</button>
+      <pre id="slice-log" class="log" hidden></pre>
+    </section>
+
+    <!-- PREVIEW -->
+    <section id="tab-preview" class="panel">
+      <div class="card preview-card">
+        <div id="preview-empty" class="muted">Niciun G-code de afișat. Slice mai întâi.</div>
+        <canvas id="preview-canvas" hidden></canvas>
+        <div id="preview-controls" hidden>
+          <label class="row">Layer <span id="layer-label">0 / 0</span></label>
+          <input id="layer-slider" type="range" min="0" max="0" value="0" />
+          <div class="row spread">
+            <span id="preview-stats" class="muted"></span>
+            <button id="preview-fit" class="ghost">Fit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEND -->
+    <section id="tab-send" class="panel">
+      <div class="card">
+        <h2>Neptune 4 Pro (Moonraker)</h2>
+        <label>Moonraker URL
+          <input id="mr-url" type="text" placeholder="http://neptune4pro.local:7125" />
+        </label>
+        <label>API key (opțional)
+          <input id="mr-key" type="text" placeholder="lasă gol dacă LAN trusted" />
+        </label>
+        <label class="row">Pornește printul după upload
+          <input id="mr-start" type="checkbox" />
+        </label>
+        <button id="btn-send" class="primary" disabled>Trimite la imprimantă</button>
+        <div id="send-status" class="status"></div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section id="tab-jobs" class="panel">
+      <div class="card">
+        <h2>Joburi</h2>
+        <ul id="jobs-list" class="jobs"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="gcode-viewer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
