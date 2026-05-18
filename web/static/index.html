@@ -2,139 +2,276 @@
 <html lang="ro">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css" />
   <title>OrcaSlicer Mobile</title>
 </head>
 <body>
-  <header>
-    <h1>OrcaSlicer <span class="sub">Mobile</span></h1>
-    <button id="tab-toggle" class="ghost" aria-label="Menu">☰</button>
+  <!-- HEADER -->
+  <header class="app-header" id="app-header">
+    <button class="icon-btn" id="btn-back" aria-label="Înapoi" hidden>
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="header-title">
+      <span class="title-main" id="title-main">OrcaSlicer</span>
+      <span class="title-sub" id="title-sub">Neptune 4 Pro</span>
+    </div>
+    <div class="header-actions">
+      <button class="status-chip" id="btn-status" aria-label="Status imprimantă">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">…</span>
+      </button>
+      <button class="icon-btn" id="btn-settings" aria-label="Setări">
+        <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 4a8.94 8.94 0 00-.07-1.1l2.03-1.6-2-3.46-2.4.96a8.96 8.96 0 00-1.9-1.1L16.2 2h-4l-.4 2.7c-.68.27-1.32.63-1.9 1.1l-2.4-.96-2 3.46 2.03 1.6c-.05.36-.07.72-.07 1.1s.02.74.07 1.1L3.5 13.7l2 3.46 2.4-.96c.58.47 1.22.83 1.9 1.1l.4 2.7h4l.4-2.7c.68-.27 1.32-.63 1.9-1.1l2.4.96 2-3.46-2.03-1.6c.05-.36.07-.72.07-1.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </header>
 
-  <nav id="tabs">
-    <button class="tab active" data-tab="slice">Slice</button>
-    <button class="tab" data-tab="preview">Preview</button>
-    <button class="tab" data-tab="send">Trimite</button>
-    <button class="tab" data-tab="jobs">Joburi</button>
-  </nav>
-
-  <main>
-    <!-- SLICE -->
-    <section id="tab-slice" class="panel active">
-      <div class="card">
-        <label class="file-drop" for="file-input">
-          <span id="file-label">Apasă pentru a alege STL / 3MF / OBJ</span>
-          <input id="file-input" type="file" accept=".stl,.3mf,.obj" />
-        </label>
-        <div id="upload-status" class="status"></div>
+  <!-- MAIN VIEWS -->
+  <main class="app-body">
+    <!-- HOME / SLICE -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <button class="upload-card" id="upload-card">
+          <div class="upload-icon" id="upload-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 4v12m0-12l-4 4m4-4l4 4M5 18h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="upload-text">
+            <strong id="upload-title">Apasă pentru a alege fișierul</strong>
+            <span class="muted" id="upload-sub">STL · 3MF · OBJ</span>
+          </div>
+          <input id="file-input" type="file" accept=".stl,.3mf,.obj" hidden />
+        </button>
       </div>
 
-      <div class="card">
-        <h2>Imprimantă</h2>
-        <label>Machine
-          <select id="sel-machine"></select>
-        </label>
-        <label>Process
-          <select id="sel-process"></select>
-        </label>
-        <label>Filament
-          <select id="sel-filament"></select>
-        </label>
+      <div class="card profile-stack">
+        <button class="row tappable" data-pick="machine">
+          <span class="row-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4-8-4zm0 0v10l8 4m0-14v14m8-14v10l-8 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="row-body">
+            <span class="row-label">Imprimantă</span>
+            <span class="row-value" id="val-machine">—</span>
+          </span>
+          <span class="row-chev">›</span>
+        </button>
+        <button class="row tappable" data-pick="process">
+          <span class="row-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span class="row-body">
+            <span class="row-label">Profil de slicing</span>
+            <span class="row-value" id="val-process">—</span>
+          </span>
+          <span class="row-chev">›</span>
+        </button>
+        <button class="row tappable" data-pick="filament">
+          <span class="row-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+          </span>
+          <span class="row-body">
+            <span class="row-label">Filament</span>
+            <span class="row-value" id="val-filament">—</span>
+          </span>
+          <span class="row-chev">›</span>
+        </button>
       </div>
 
-      <div class="card">
-        <h2>Setări rapide</h2>
-        <label>Layer height (mm)
-          <input id="ov-layer" type="number" step="0.04" min="0.04" max="0.6" placeholder="implicit" />
-        </label>
-        <label>Infill (%)
-          <input id="ov-infill" type="number" step="5" min="0" max="100" placeholder="implicit" />
-        </label>
-        <label>Wall loops
-          <input id="ov-walls" type="number" step="1" min="1" max="10" placeholder="implicit" />
-        </label>
-        <label>Pattern infill
-          <select id="ov-pattern">
-            <option value="">implicit</option>
-            <option>grid</option>
-            <option>gyroid</option>
-            <option>honeycomb</option>
-            <option>cubic</option>
-            <option>crosshatch</option>
-            <option>tri-hexagon</option>
-            <option>concentric</option>
-            <option>line</option>
-          </select>
-        </label>
-        <label class="row">Supports
-          <input id="ov-support" type="checkbox" />
-        </label>
-        <label>Support angle prag (°)
-          <input id="ov-support-angle" type="number" step="1" min="0" max="90" placeholder="implicit" />
-        </label>
-        <label>Brim
-          <select id="ov-brim">
-            <option value="">implicit</option>
-            <option value="no_brim">none</option>
-            <option value="outer_only">outer only</option>
-            <option value="outer_and_inner">outer + inner</option>
-            <option value="auto_brim">auto</option>
-          </select>
-        </label>
-        <label>Brim width (mm)
-          <input id="ov-brim-width" type="number" step="1" min="0" max="20" placeholder="implicit" />
-        </label>
+      <div class="card stat-grid" id="overrides-summary" hidden>
+        <div><span class="muted">Layer</span><strong id="sum-layer">—</strong></div>
+        <div><span class="muted">Infill</span><strong id="sum-infill">—</strong></div>
+        <div><span class="muted">Walls</span><strong id="sum-walls">—</strong></div>
+        <div><span class="muted">Supports</span><strong id="sum-support">—</strong></div>
       </div>
 
-      <button id="btn-slice" class="primary" disabled>Slice</button>
-      <pre id="slice-log" class="log" hidden></pre>
+      <div class="action-row">
+        <button class="btn-secondary" id="btn-slice" disabled>
+          <svg viewBox="0 0 24 24"><path d="M5 19l9-14m-3 14L20 5M3 9h18M3 15h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Slice
+        </button>
+        <button class="btn-primary" id="btn-slice-print" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 18v3h12v-3M6 14H4a2 2 0 01-2-2V8a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2h-2M6 9h12v9H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          Slice & Print
+        </button>
+      </div>
+
+      <div class="progress-card" id="progress-card" hidden>
+        <div class="progress-head">
+          <span id="progress-label">Se slice-uiește…</span>
+          <span id="progress-time" class="muted"></span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <pre id="progress-log" class="log" hidden></pre>
+      </div>
     </section>
 
     <!-- PREVIEW -->
-    <section id="tab-preview" class="panel">
-      <div class="card preview-card">
-        <div id="preview-empty" class="muted">Niciun G-code de afișat. Slice mai întâi.</div>
+    <section class="view" id="view-preview">
+      <div class="preview-wrap">
+        <div id="preview-empty" class="empty-state">
+          <svg viewBox="0 0 24 24" class="empty-svg"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <p>Niciun G-code încă.<br/><span class="muted">Fă slice de la <b>Acasă</b>.</span></p>
+        </div>
         <canvas id="preview-canvas" hidden></canvas>
         <div id="preview-controls" hidden>
-          <label class="row">Layer <span id="layer-label">0 / 0</span></label>
-          <input id="layer-slider" type="range" min="0" max="0" value="0" />
           <div class="row spread">
-            <span id="preview-stats" class="muted"></span>
-            <button id="preview-fit" class="ghost">Fit</button>
+            <span id="preview-stats" class="muted small"></span>
+            <button class="icon-btn small" id="preview-fit" aria-label="Fit">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="row layer-row">
+            <button class="icon-btn small" id="layer-down" aria-label="-1 layer">−</button>
+            <input id="layer-slider" type="range" min="0" max="0" value="0" />
+            <button class="icon-btn small" id="layer-up" aria-label="+1 layer">+</button>
+          </div>
+          <div class="row spread">
+            <span class="muted small" id="layer-label">0 / 0</span>
+            <span class="muted small" id="layer-z"></span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SEND -->
-    <section id="tab-send" class="panel">
+    <!-- PRINT -->
+    <section class="view" id="view-print">
       <div class="card">
-        <h2>Neptune 4 Pro (Moonraker)</h2>
-        <label>Moonraker URL
-          <input id="mr-url" type="text" placeholder="http://neptune4pro.local:7125" />
+        <h2>Trimite la imprimantă</h2>
+        <div class="row info" id="print-job-info"><span class="muted">Niciun job slice-uit încă.</span></div>
+        <div class="action-row single">
+          <button class="btn-primary big" id="btn-send" disabled>
+            <svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Upload pe printer
+          </button>
+          <button class="btn-secondary" id="btn-send-start" disabled>
+            <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8V4z" fill="currentColor"/></svg>
+            Upload + Start
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Imprimantă (Moonraker)</h2>
+        <label>URL
+          <input id="mr-url" type="text" placeholder="http://neptune4pro.local:7125" inputmode="url" autocomplete="off" />
         </label>
         <label>API key (opțional)
-          <input id="mr-key" type="text" placeholder="lasă gol dacă LAN trusted" />
+          <input id="mr-key" type="text" placeholder="lasă gol dacă LAN trusted" autocomplete="off" />
         </label>
-        <label class="row">Pornește printul după upload
-          <input id="mr-start" type="checkbox" />
-        </label>
-        <button id="btn-send" class="primary" disabled>Trimite la imprimantă</button>
-        <div id="send-status" class="status"></div>
+        <button class="btn-secondary" id="btn-test-printer">Testează conexiunea</button>
+        <div id="printer-detail" class="muted small"></div>
       </div>
     </section>
 
     <!-- JOBS -->
-    <section id="tab-jobs" class="panel">
+    <section class="view" id="view-jobs">
       <div class="card">
-        <h2>Joburi</h2>
+        <div class="row spread"><h2>Istoric joburi</h2><button class="icon-btn small" id="btn-refresh-jobs" aria-label="Refresh">↻</button></div>
         <ul id="jobs-list" class="jobs"></ul>
       </div>
     </section>
   </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="app-footer" id="app-footer">
+    <button class="foot-btn active" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1v-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Acasă</span>
+    </button>
+    <button class="foot-btn" data-tab="preview">
+      <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Preview</span>
+    </button>
+    <button class="foot-btn" data-tab="print">
+      <svg viewBox="0 0 24 24"><path d="M6 4v5h12V4M6 14h12v6H6zM4 9h16v6a1 1 0 01-1 1h-1v-2H6v2H5a1 1 0 01-1-1V9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Print</span>
+    </button>
+    <button class="foot-btn" data-tab="jobs">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2M3 12a9 9 0 1018 0 9 9 0 00-18 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Istoric</span>
+    </button>
+  </nav>
+
+  <!-- BOTTOM SHEET: Settings (gear) -->
+  <div class="sheet-back" id="sheet-back" hidden></div>
+  <div class="sheet" id="sheet-settings" hidden aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Setări slice</h2>
+      <button class="icon-btn small" data-close-sheet="settings" aria-label="Închide">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="setting">
+        <label>Layer height (mm)</label>
+        <input id="ov-layer" type="number" inputmode="decimal" step="0.04" min="0.04" max="0.6" placeholder="implicit" />
+      </div>
+      <div class="setting">
+        <label>Infill (%)</label>
+        <input id="ov-infill" type="number" inputmode="numeric" step="5" min="0" max="100" placeholder="implicit" />
+      </div>
+      <div class="setting">
+        <label>Wall loops</label>
+        <input id="ov-walls" type="number" inputmode="numeric" step="1" min="1" max="10" placeholder="implicit" />
+      </div>
+      <div class="setting">
+        <label>Pattern infill</label>
+        <select id="ov-pattern">
+          <option value="">implicit</option>
+          <option>grid</option>
+          <option>gyroid</option>
+          <option>honeycomb</option>
+          <option>cubic</option>
+          <option>crosshatch</option>
+          <option>tri-hexagon</option>
+          <option>concentric</option>
+          <option>line</option>
+        </select>
+      </div>
+      <div class="setting toggle">
+        <label>Activează supports</label>
+        <input id="ov-support" type="checkbox" class="switch" />
+      </div>
+      <div class="setting">
+        <label>Support angle prag (°)</label>
+        <input id="ov-support-angle" type="number" inputmode="numeric" step="1" min="0" max="90" placeholder="implicit" />
+      </div>
+      <div class="setting">
+        <label>Brim</label>
+        <select id="ov-brim">
+          <option value="">implicit</option>
+          <option value="no_brim">none</option>
+          <option value="outer_only">outer only</option>
+          <option value="outer_and_inner">outer + inner</option>
+          <option value="auto_brim">auto</option>
+        </select>
+      </div>
+      <div class="setting">
+        <label>Brim width (mm)</label>
+        <input id="ov-brim-width" type="number" inputmode="decimal" step="1" min="0" max="20" placeholder="implicit" />
+      </div>
+      <button class="btn-secondary" id="btn-reset-overrides">Resetează</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: Profile picker -->
+  <div class="sheet" id="sheet-picker" hidden aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="picker-title">Selectează</h2>
+      <button class="icon-btn small" data-close-sheet="picker" aria-label="Închide">✕</button>
+    </div>
+    <div class="sheet-body">
+      <input id="picker-search" class="search" type="search" placeholder="Caută…" />
+      <ul id="picker-list" class="picker-list"></ul>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-stack" id="toasts"></div>
 
   <script src="gcode-viewer.js"></script>
   <script src="app.js"></script>

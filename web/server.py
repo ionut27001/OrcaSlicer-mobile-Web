@@ -287,6 +287,20 @@ def api_gcode_text(job_id: str):
     return send_file(p, mimetype="text/plain")
 
 
+@app.get("/api/printer/status")
+def api_printer_status():
+    url = request.args.get("url") or CONFIG.get("moonraker_url")
+    api_key = CONFIG.get("moonraker_api_key")
+    if not url:
+        return jsonify({"online": False, "error": "no moonraker_url"})
+    try:
+        mr = Moonraker(url, api_key=api_key, timeout=4.0)
+        info = mr.info()
+        return jsonify({"online": True, "info": info})
+    except Exception as exc:
+        return jsonify({"online": False, "error": f"{type(exc).__name__}: {exc}"})
+
+
 @app.post("/api/jobs/<job_id>/send")
 def api_send(job_id: str):
     with JOBS_LOCK:
